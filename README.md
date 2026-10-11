@@ -9,6 +9,12 @@ near-identical copies of every rule and only one of them is in force. Standard
 dense retrieval cannot tell them apart. ChronoRAG measures this problem with a
 version-aware benchmark and addresses it step by step.
 
+ChronoRAG is the **retrieval stage of a RAG (retrieval-augmented generation)
+pipeline**. If the retriever hands a language model a superseded edition, even a
+faithful generator gives a confident, cited, outdated answer, so this project
+makes retrieval edition-aware first. The generator, which answers only from the
+retrieved passages with citations, is planned for Weeks 11–12.
+
 > **Status: mid-term (Week 6 of 12).** Phases 1–5 are complete and Phase 6 is in
 > progress: the dense baseline (Config A) and the BM25 hybrid (Config B) are
 > implemented and evaluated. Re-ranking and recency-aware ranking come next.
