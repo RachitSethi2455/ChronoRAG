@@ -1,0 +1,172 @@
+[
+  {
+    "question": "Under RBI guidelines, how does the inclusion of a walkaway clause affect a contract's eligibility for bilateral netting when Urban Co-operative Banks calculate their capital requirements?",
+    "gold_chunk_id": "2025_prudential_norms_0028",
+    "gold_doc": "Prudential Norms",
+    "gold_section": "3. Requirement for recognition of Bilateral Netting Contract:",
+    "section_found": true,
+    "retrieved": [
+      {
+        "chunk_id": "2023_prudential_norms_0029",
+        "year": 2023,
+        "section": "3. Requirement for recognition of Bilateral Nettin"
+      },
+      {
+        "chunk_id": "2024_prudential_norms_0029",
+        "year": 2024,
+        "section": "3. Requirement for recognition of Bilateral Nettin"
+      },
+      {
+        "chunk_id": "2025_prudential_norms_0029",
+        "year": 2025,
+        "section": "3. Requirement for recognition of Bilateral Nettin"
+      },
+      {
+        "chunk_id": "2024_prudential_norms_0055",
+        "year": 2024,
+        "section": "2.10 Other conditions"
+      },
+      {
+        "chunk_id": "2023_prudential_norms_0055",
+        "year": 2023,
+        "section": "2.10 Other conditions"
+      }
+    ]
+  },
+  {
+    "question": "Under RBI regulations concerning housing loans for construction on an applicant's own land, what is the maximum time limit allowed for the borrower to secure a completion certificate before the bank gains the authority to recall the loan?",
+    "gold_chunk_id": "2025_housing_finance_0005",
+    "gold_doc": "Housing Finance",
+    "gold_section": "(B) CONSTRUCTION OF BUILDING / READY-BUILT HOUSE",
+    "section_found": true,
+    "retrieved": [
+      {
+        "chunk_id": "2023_housing_finance_0028",
+        "year": 2023,
+        "section": "5. Financing of acquisition / renovation of self-o"
+      },
+      {
+        "chunk_id": "2024_housing_finance_0032",
+        "year": 2024,
+        "section": "5. Financing of acquisition / renovation of self-o"
+      },
+      {
+        "chunk_id": "2025_housing_finance_0006",
+        "year": 2025,
+        "section": "(B) CONSTRUCTION OF BUILDING / READY-BUILT HOUSE"
+      },
+      {
+        "chunk_id": "2024_housing_finance_0033",
+        "year": 2024,
+        "section": "5. Financing of acquisition / renovation of self-o"
+      },
+      {
+        "chunk_id": "2023_housing_finance_0029",
+        "year": 2023,
+        "section": "5. Financing of acquisition / renovation of self-o"
+      }
+    ]
+  },
+  {
+    "question": "Under RBI guidelines, into which regulatory capital category are Perpetual Non-Cumulative Preference Shares (PNCPS) eligible to be included if they are issued in excess of the thirty-five percent Tier I capital limit?",
+    "gold_chunk_id": "2025_prudential_norms_0030",
+    "gold_doc": "Prudential Norms",
+    "gold_section": "2.1 Limits",
+    "section_found": false,
+    "retrieved": [
+      {
+        "chunk_id": "2025_prudential_norms_0029",
+        "year": 2025,
+        "section": "3. Requirement for recognition of Bilateral Nettin"
+      },
+      {
+        "chunk_id": "2024_prudential_norms_0029",
+        "year": 2024,
+        "section": "3. Requirement for recognition of Bilateral Nettin"
+      },
+      {
+        "chunk_id": "2023_prudential_norms_0029",
+        "year": 2023,
+        "section": "3. Requirement for recognition of Bilateral Nettin"
+      },
+      {
+        "chunk_id": "2024_prudential_norms_0038",
+        "year": 2024,
+        "section": "2.14 Investments in PNCPS and Advances for Purchas"
+      },
+      {
+        "chunk_id": "2023_prudential_norms_0038",
+        "year": 2023,
+        "section": "2.14 Investments in PNCPS and Advances for Purchas"
+      }
+    ]
+  },
+  {
+    "question": "What is the minimum sanctioned credit limit at or above which banks must obtain a declaration from existing borrowers regarding credit facilities they enjoy from other banks?",
+    "gold_chunk_id": "2025_guarantees_0012",
+    "gold_doc": "Guarantees",
+    "gold_section": "1.2  Guarantees in respect of Commodities covered under Selective",
+    "section_found": true,
+    "retrieved": [
+      {
+        "chunk_id": "2023_guarantees_0013",
+        "year": 2023,
+        "section": "1.2 Guarantees in respect of Commodities covered u"
+      },
+      {
+        "chunk_id": "2023_guarantees_0010",
+        "year": 2023,
+        "section": "1.2 Guarantees in respect of Commodities covered u"
+      },
+      {
+        "chunk_id": "2024_guarantees_0013",
+        "year": 2024,
+        "section": "1.2  Guarantees in respect of Commodities covered "
+      },
+      {
+        "chunk_id": "2025_guarantees_0013",
+        "year": 2025,
+        "section": "1.2  Guarantees in respect of Commodities covered "
+      },
+      {
+        "chunk_id": "2025_guarantees_0010",
+        "year": 2025,
+        "section": "1.2  Guarantees in respect of Commodities covered "
+      }
+    ]
+  },
+  {
+    "question": "According to Reserve Bank of India guidelines, what signing authority requirement must Urban Co-operative Banks fulfill when issuing large Letters of Credit?",
+    "gold_chunk_id": "2025_guarantees_0008",
+    "gold_doc": "Guarantees",
+    "gold_section": "1.2  Guarantees in respect of Commodities covered under Selective",
+    "section_found": false,
+    "retrieved": [
+      {
+        "chunk_id": "2025_guarantees_0000",
+        "year": 2025,
+        "section": "RBI/2025-26/11"
+      },
+      {
+        "chunk_id": "2023_guarantees_0000",
+        "year": 2023,
+        "section": "RBI/2023-24/05"
+      },
+      {
+        "chunk_id": "2024_guarantees_0000",
+        "year": 2024,
+        "section": "RBI/2024-25/04"
+      },
+      {
+        "chunk_id": "2024_prudential_norms_0003",
+        "year": 2024,
+        "section": "2. Statutory Requirements"
+      },
+      {
+        "chunk_id": "2023_income_recognition_0059",
+        "year": 2023,
+        "section": "5. Classification of credit facilities under conso"
+      }
+    ]
+  }
+]
