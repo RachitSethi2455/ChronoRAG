@@ -1,0 +1,38 @@
+{
+  "current_year": 2025,
+  "n_current_chunks": 220,
+  "against": {
+    "2024": {
+      "identical": 0.436,
+      "at_least_95": 0.668,
+      "at_least_99": 0.6,
+      "median": 0.998
+    },
+    "2023": {
+      "identical": 0.282,
+      "at_least_95": 0.591,
+      "at_least_99": 0.532,
+      "median": 0.9923
+    }
+  },
+  "tie_example": {
+    "query": "What margin is required on guarantees issued by banks?",
+    "top3": [
+      {
+        "year": 2023,
+        "section": "1.1.7 Deferred Payment Guarantees",
+        "score": 0.7031
+      },
+      {
+        "year": 2025,
+        "section": "1.1.7 Deferred Payment Guarantees",
+        "score": 0.7031
+      },
+      {
+        "year": 2024,
+        "section": "1.1.7 Deferred Payment Guarantees",
+        "score": 0.7031
+      }
+    ]
+  }
+}
