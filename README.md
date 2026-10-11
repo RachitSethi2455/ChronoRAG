@@ -1,5 +1,7 @@
 # ChronoRAG
 
+[![Reproduce results](https://github.com/RachitSethi2455/ChronoRAG/actions/workflows/evaluate.yml/badge.svg)](https://github.com/RachitSethi2455/ChronoRAG/actions/workflows/evaluate.yml)
+
 **A recency-aware hybrid retrieval framework for version-conflicted regulatory corpora.**
 Major Project, School of Computer Science, UPES Dehradun.
 
@@ -121,6 +123,16 @@ arguments it runs interactively.
 
 Place source PDFs in `data/pdfs/` named `YYYY_topic_name.pdf`. `chunks.json` is
 committed, so steps 2 onward run without the PDFs.
+
+## Run it in the cloud
+
+- **GitHub Actions** (`.github/workflows/evaluate.yml`): on every push, rebuilds the
+  index, re-runs the evaluation and the diagnostic, and fails if the metrics differ
+  from the committed `results.json`. Results appear in the run summary under the
+  **Actions** tab; it can also be started by hand with **Run workflow**.
+- **GitHub Codespaces** (`.devcontainer/`): **Code → Codespaces → Create codespace**
+  opens the repo in a browser with everything installed and the index built
+  (first start takes a few minutes). Then run `python demo_search.py`.
 
 ## Files
 

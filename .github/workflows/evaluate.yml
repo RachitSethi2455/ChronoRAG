@@ -1,0 +1,66 @@
+name: Reproduce results
+
+# Rebuilds the index from the committed chunks, re-runs the evaluation and the
+# diagnostic, and fails if the metrics differ from the committed results.json.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Cache embedding model
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-all-MiniLM-L6-v2
+
+      - name: Install dependencies
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+
+      - name: Build dense index
+        run: python 2_build_index.py
+
+      - name: Evaluate Configs A and B
+        run: python 4_evaluate.py
+
+      - name: Edition-similarity diagnostic
+        run: python diagnostics/edition_similarity.py
+
+      - name: Retrieval demo (benchmark question 2)
+        run: python demo_search.py --q 2
+
+      - name: Check metrics match the committed results
+        run: |
+          git diff --exit-code results.json
+          echo "results.json reproduced exactly"
+
+      - name: Write summary
+        if: always()
+        run: |
+          python - >> "$GITHUB_STEP_SUMMARY" <<'EOF'
+          import json
+          r = json.load(open("results.json"))
+          print(f"## Retrieval results (n = {r['n']} questions, k = {r['k']})\n")
+          print("| Configuration | Recall@5 | strict@5 | MRR |")
+          print("|---|---|---|---|")
+          for row in r["rows"]:
+              print(f"| {row['config']} | {row['recall_at_5_lenient']:.3f} | {row['recall_at_5_strict']:.3f} | {row['mrr']:.3f} |")
+          d = json.load(open("diagnostics/edition_similarity.json"))
+          a = d["against"]["2024"]
+          print(f"\n**Edition similarity vs 2024:** {a['identical']:.1%} of 2025 chunks identical, "
+                f"{a['at_least_95']:.1%} at least 95% similar (median {a['median']}).")
+          EOF
