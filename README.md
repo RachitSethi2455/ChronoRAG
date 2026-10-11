@@ -111,7 +111,13 @@ python 2_build_index.py                    # chunks -> embeddings.npy
 python 3b_write_evalset.py                 # author eval_set.json
 python 4_evaluate.py                       # -> results.json, failures.json
 python diagnostics/edition_similarity.py   # -> diagnostics/edition_similarity.json
+python demo_search.py "your question"      # live top-5 retrieval, Config A vs B
 ```
+
+`demo_search.py` shows the top 5 passages from Config A and Config B for any
+question, with each passage's edition year, section and page. `--q N` runs
+benchmark question N and marks its gold passage; `--list` lists all 16; with no
+arguments it runs interactively.
 
 Place source PDFs in `data/pdfs/` named `YYYY_topic_name.pdf`. `chunks.json` is
 committed, so steps 2 onward run without the PDFs.
@@ -126,6 +132,7 @@ committed, so steps 2 onward run without the PDFs.
 | `3b_write_evalset.py` | Hand-authoring tool for the evaluation set |
 | `4_evaluate.py` | Retrieval evaluation, Configs A and B |
 | `diagnostics/edition_similarity.py` | Edition-similarity diagnostic |
+| `demo_search.py` | Live retrieval demo: top 5 per configuration with edition year |
 | `chunks.json` | 668 curated chunks with metadata |
 | `eval_set.json` | 16 evaluation questions |
 | `results.json` | Metrics table |
