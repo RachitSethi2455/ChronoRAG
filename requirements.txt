@@ -1,0 +1,8 @@
+pymupdf
+sentence-transformers
+rank-bm25
+numpy
+pandas
+tqdm
+google-genai
+python-dotenv
