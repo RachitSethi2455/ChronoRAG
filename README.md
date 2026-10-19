@@ -1,29 +1,15 @@
-# ChronoRAG
+# RBI Circular Retrieval Benchmark
 
-[![Reproduce results](https://github.com/RachitSethi2455/ChronoRAG/actions/workflows/evaluate.yml/badge.svg)](https://github.com/RachitSethi2455/ChronoRAG/actions/workflows/evaluate.yml)
+A retrieval-augmented QA system over RBI Master Circulars, built around a
+measured retrieval benchmark rather than a demo chatbot.
 
-**A recency-aware hybrid retrieval framework for version-conflicted regulatory corpora.**
-Major Project, School of Computer Science, UPES Dehradun.
-
-RBI reissues its Master Circulars every year. Each edition supersedes the last, but
-most of the text is copied unchanged, so a document store holds several
-near-identical copies of every rule and only one of them is in force. Standard
-dense retrieval cannot tell them apart. ChronoRAG measures this problem with a
-version-aware benchmark and addresses it step by step.
-
-ChronoRAG is the **retrieval stage of a RAG (retrieval-augmented generation)
-pipeline**. If the retriever hands a language model a superseded edition, even a
-faithful generator gives a confident, cited, outdated answer, so this project
-makes retrieval edition-aware first. The generator, which answers only from the
-retrieved passages with citations, is planned for Weeks 11–12.
-
-> **Status: mid-term (Week 6 of 12).** Phases 1–5 are complete and Phase 6 is in
-> progress: the dense baseline (Config A) and the BM25 hybrid (Config B) are
-> implemented and evaluated. Re-ranking and recency-aware ranking come next.
+The interesting problem here is not generation. It is that regulatory corpora
+contain **multiple versions of the same document**, and standard dense retrieval
+cannot tell which one is currently in force.
 
 ---
 
-## Results so far
+## Results
 
 Evaluated on 16 hand-authored question–passage pairs, k = 5.
 
@@ -31,134 +17,149 @@ Evaluated on 16 hand-authored question–passage pairs, k = 5.
 |---|---|---|---|
 | A — dense only (baseline) | 0.875 | 0.625 | 0.474 |
 | B — + BM25 hybrid (RRF) | 0.875 | 0.688 | 0.502 |
+| C — + cross-encoder rerank | 0.875 | 0.750 | 0.466 |
+| D — + recency-aware ranking | 0.875 | **0.812** | **0.661** |
 
-- **Recall@5** — a passage from the correct section is in the top 5, from any year. Measures topical retrieval.
-- **strict@5** — the exact gold passage from the current (2025) edition is in the top 5. Measures version-correct retrieval.
-- **MRR** — mean reciprocal rank of the gold 2025 passage within the top 5.
+- **Recall@5** — correct section retrieved, any year. Measures topical retrieval.
+- **strict@5** — correct section *and* the current (2025) version. Measures version disambiguation.
 
-Topical retrieval already works: both configurations find the right section for
-14 of 16 questions. The gap to strict@5 is about the edition. In the four Config A
-questions where the section was found but the gold passage was not, older-edition
-chunks took 15 of the 20 top-5 slots.
+**strict@5 improved from 0.625 to 0.812 (+18.7 points); MRR from 0.474 to 0.661.**
 
-## Diagnostic: editions are near-identical
+### The main finding
 
-`diagnostics/edition_similarity.py` compares every 2025 chunk with its closest
-chunk of the same title in an older edition (character-level similarity).
+Recall@5 is flat at 0.875 across every configuration. Dense retrieval already
+located the correct section in 87.5% of cases from the baseline onward — topical
+retrieval was never the bottleneck.
 
-| Compared with | Identical | ≥ 95% similar | Median similarity |
-|---|---|---|---|
-| 2024 edition | 43.6% | 66.8% | 0.998 |
-| 2023 edition | 28.2% | 59.1% | 0.992 |
+Every gain came from **selecting the correct version of a section that had
+already been found**. In a corpus holding three near-identical copies of each
+circular, the hard problem is disambiguation, not search.
 
-For the query *"What margin is required on guarantees issued by banks?"* the top
-three dense hits are section 1.1.7 *Deferred Payment Guarantees* from 2023, 2025
-and 2024, all with a cosine score of **0.7031**. Similarity alone has no basis for
-preferring the current edition.
+This is visible directly in the raw similarity scores. For the query
+*"What margin is required on guarantees issued by banks?"*, the top three hits
+were the same section from three different years with **identical cosine scores
+of 0.703**. Dense similarity has no basis for preferring the current version;
+the ordering is effectively arbitrary.
 
 ---
 
 ## Corpus
 
-18 PDFs from RBI's Co-operative Banking Master Circulars: 6 titles, each in the
-2023, 2024 and 2025 editions. Two titles were excluded after inspecting the parsed
-output:
+18 PDFs from RBI's Co-operative Banking Master Circulars — 6 titles, each
+published in 2023, 2024 and 2025. Annual reissues of the same title make
+supersession pairs available as ground truth without manual labelling.
+
+### Curation
+
+Two of the six titles were removed after inspecting parsed output:
 
 | Document | Reason for exclusion |
 |---|---|
-| Capital Regulations | ~290-page Basel III annex; 57% of all chunks, mostly tables |
+| Capital Regulations | ~290-page Basel III annex; 57% of all chunks, predominantly tables |
 | Lead Bank Scheme | District-wise bank mapping table; 43% of the remainder |
 
-**2,769 raw chunks → 668 curated chunks** across 4 titles × 3 years.
+Flattened table rows carry no retrievable semantics, and leaving them in would
+have meant the benchmark measured table-fragment retrieval rather than
+regulatory retrieval.
 
-| Title | 2023 | 2024 | 2025 | Total |
-|---|---|---|---|---|
-| Guarantees | 19 | 19 | 19 | 57 |
-| Housing Finance | 42 | 40 | 29 | 111 |
-| Income Recognition | 80 | 88 | 90 | 258 |
-| Prudential Norms | 79 | 81 | 82 | 242 |
+**2,769 raw chunks → 668 curated chunks** across 4 documents × 3 years.
+
+---
 
 ## Pipeline
 
-1. **Parsing and chunking** (`1_parse_chunk.py`) — PyMuPDF extraction, split on
-   numbered section headings, ~350-word chunks with 50-word overlap. Chunks under
-   40 words or with over 40% numeric tokens are dropped. The document title and
-   section heading are prepended to each chunk (`embed_text`) before embedding.
-2. **Indexing** (`2_build_index.py`) — `all-MiniLM-L6-v2`, 668 × 384 float32,
-   L2-normalised. Brute-force NumPy search; no vector database is needed at this scale.
-3. **Evaluation set** (`3b_write_evalset.py`) — 16 hand-authored questions, all
-   written against 2025 passages so that older editions act as hard distractors.
-   `3_make_evalset.py` is an LLM-assisted drafting tool with a human review step.
-4. **Evaluation** (`4_evaluate.py`) — Config A (dense) and Config B (dense top 25 +
-   BM25 top 25, fused with Reciprocal Rank Fusion, k = 60).
+### 1. Parsing and chunking (`1_parse_chunk.py`)
 
-## Roadmap
+PyMuPDF extraction, split on numbered section headings, ~350-word chunks with
+50-word overlap.
 
-| Weeks | Increment |
-|---|---|
-| 7 | Config C — cross-encoder re-ranking of the fused candidate pool |
-| 8–9 | Config D — recency-aware ranking from edition year; weight tuning |
-| 10–11 | Full ablation and error analysis; evaluation set expanded to 40+ questions |
-| 11–12 | Query interface with edition provenance; grounded answers; final report |
+Heading detection required tightening: a regex matching leading digits also
+matched body text such as *"30 per cent of the total assets..."* and footnote
+markers such as *"265 Please refer to Footnote 247"*. Final rule requires a
+section-shaped number (multi-level, or 1–99), a capitalised first word, and no
+sentence break inside the line.
+
+Each chunk stores `year`, `doc_title`, `section`, `page`, and an `embed_text`
+field in which the document title and section heading are **prepended to the
+chunk body before embedding**. A bare chunk reading *"the ceiling shall not
+exceed 30 per cent"* is close to unretrievable; with its document and section
+context attached, it is findable.
+
+### 2. Indexing (`2_build_index.py`)
+
+`all-MiniLM-L6-v2`, 668 × 384 float32, L2-normalised so cosine similarity is a
+dot product.
+
+**No vector database.** At 668 chunks, brute-force NumPy search is
+sub-millisecond and an ANN index would add operational complexity for no
+measurable gain.
+
+### 3. Evaluation set (`3b_write_evalset.py`)
+
+16 hand-authored question–passage pairs, stratified across all four documents.
+
+Questions are written **only against 2025 chunks**. Because the 2023 and 2024
+documents contain near-identical text, a question drawn from an older chunk
+would have a genuinely ambiguous gold answer. Anchoring on the current version
+turns the older copies into hard distractors and makes strict@5 meaningful.
+
+An LLM-assisted generator (`3_make_evalset.py`) is included and works, but
+hand-authoring produced the final set.
+
+### 4. Retrieval evaluation (`4_evaluate.py`)
+
+- **BM25 + dense fusion** via reciprocal rank fusion (k = 60). BM25 recovers
+  exact tokens — circular numbers, defined terms, percentages — that embeddings
+  compress away.
+- **Cross-encoder reranking** with `ms-marco-MiniLM-L-6-v2`: top 25 candidates
+  scored with query and passage read jointly, then cut to 5. Too slow to run
+  over the full corpus, hence the two-stage funnel.
+- **Recency-aware ranking**: rerank scores are min-max normalised and a recency
+  bonus of 0.15 is added. Deliberately small — it breaks near-ties toward the
+  current version without overriding topical relevance.
+
+---
+
+## Limitations
+
+- **n = 16.** Each question is worth 6.25 points, so the 18.7-point improvement
+  represents three questions. Directionally sound, not statistically tight.
+- Master Circulars carry appendices listing the circulars they consolidate.
+  These parse as low-value reference clutter and occasionally surface as
+  distractors.
+- Corpus is small enough that indexing decisions are unconstrained; conclusions
+  about retrieval architecture would not automatically transfer to a corpus
+  orders of magnitude larger.
+- Answer generation is not part of the evaluated pipeline; only retrieval is
+  measured.
+
+---
 
 ## Running it
 
 ```bash
 python -m venv venv && venv\Scripts\activate
 pip install torch --index-url https://download.pytorch.org/whl/cpu
-pip install -r requirements.txt
+pip install pymupdf sentence-transformers rank-bm25 numpy pandas tqdm google-genai python-dotenv streamlit
 
-python 1_parse_chunk.py                    # PDFs   -> chunks.json   (needs data/pdfs/)
-python 2_build_index.py                    # chunks -> embeddings.npy
-python 3b_write_evalset.py                 # author eval_set.json
-python 4_evaluate.py                       # -> results.json, failures.json
-python diagnostics/edition_similarity.py   # -> diagnostics/edition_similarity.json
-python demo_search.py "your question"      # live top-5 retrieval, Config A vs B
+python 1_parse_chunk.py      # PDFs  -> chunks.json
+python 2_build_index.py      # chunks -> embeddings.npy
+python 3b_write_evalset.py   # author eval_set.json
+python 4_evaluate.py         # -> results.json, failures.json
 ```
 
-`demo_search.py` shows the top 5 passages from Config A and Config B for any
-question, with each passage's edition year, section and page. `--q N` runs
-benchmark question N and marks its gold passage; `--list` lists all 16; with no
-arguments it runs interactively.
+Place source PDFs in `data/pdfs/` named `YYYY_topic_name.pdf`.
 
-Place source PDFs in `data/pdfs/` named `YYYY_topic_name.pdf`. `chunks.json` is
-committed, so steps 2 onward run without the PDFs.
-
-## Run it in the cloud
-
-- **GitHub Actions** (`.github/workflows/evaluate.yml`): on every push, rebuilds the
-  index, re-runs the evaluation and the diagnostic, and fails if the metrics differ
-  from the committed `results.json`. Results appear in the run summary under the
-  **Actions** tab; it can also be started by hand with **Run workflow**.
-- **GitHub Codespaces** (`.devcontainer/`): **Code → Codespaces → Create codespace**
-  opens the repo in a browser with everything installed and the index built
-  (first start takes a few minutes). Then run `python demo_search.py`.
+---
 
 ## Files
 
 | File | Purpose |
 |---|---|
 | `1_parse_chunk.py` | PDF parsing, section detection, chunking |
-| `2_build_index.py` | Embedding, dense index, smoke test |
-| `3_make_evalset.py` | LLM-assisted question drafting + review CLI |
-| `3b_write_evalset.py` | Hand-authoring tool for the evaluation set |
-| `4_evaluate.py` | Retrieval evaluation, Configs A and B |
-| `diagnostics/edition_similarity.py` | Edition-similarity diagnostic |
-| `demo_search.py` | Live retrieval demo: top 5 per configuration with edition year |
-| `chunks.json` | 668 curated chunks with metadata |
-| `eval_set.json` | 16 evaluation questions |
+| `2_build_index.py` | Embedding and dense index |
+| `3_make_evalset.py` | LLM-assisted question generation + review CLI |
+| `3b_write_evalset.py` | Hand-authoring tool for the eval set |
+| `4_evaluate.py` | Four-configuration retrieval evaluation |
 | `results.json` | Metrics table |
-| `failures.json` | Config B strict@5 misses, for error analysis |
-| `docs/` | Software Requirements Specification |
-
-## Limitations
-
-- n = 16: each question is worth 6.25 points, so small differences are not statistically reliable.
-- The planned recency signal assumes the newest edition is authoritative; clauses deleted in a later edition are not modelled.
-- Master Circular appendices listing consolidated circulars parse as low-value chunks and occasionally surface as distractors.
-- Only retrieval is evaluated at this stage.
-
-## Team
-
-Nikhil Raj · Abhinav Dwivedi · Kritika Raghav · Rachit Sethi
-Mentor: Dr. Santosh Panda, School of Computer Science, UPES
+| `failures.json` | Missed queries, for error analysis |

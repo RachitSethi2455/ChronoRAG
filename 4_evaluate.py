@@ -1,10 +1,10 @@
 """
-Step 4: Evaluate retrieval configurations.
+Step 4: Evaluate retrieval across four configurations.
 
   A  dense only                      (baseline)
   B  dense + BM25 hybrid (RRF)
-
-Re-ranking (C) and recency-aware ranking (D) are the next increments.
+  C  hybrid + cross-encoder rerank
+  D  hybrid + rerank + recency-aware ranking
 
 Reads   : chunks.json, embeddings.npy, eval_set.json
 Writes  : results.json, failures.json
@@ -16,7 +16,7 @@ from pathlib import Path
 
 import numpy as np
 from rank_bm25 import BM25Okapi
-from sentence_transformers import SentenceTransformer
+from sentence_transformers import CrossEncoder, SentenceTransformer
 
 CHUNKS_FILE = Path("chunks.json")
 EMB_FILE = Path("embeddings.npy")
@@ -25,10 +25,12 @@ RESULTS_FILE = Path("results.json")
 FAILURES_FILE = Path("failures.json")
 
 EMBED_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
+RERANK_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
 
 K = 5                # we report Recall@5
-CANDIDATES = 25      # how many each retriever contributes to fusion
+CANDIDATES = 25      # how many go into the reranker
 RRF_K = 60           # reciprocal rank fusion constant
+RECENCY_WEIGHT = 0.15
 
 
 def tokenize(text):
@@ -51,6 +53,27 @@ def rrf_fuse(rank_lists, n_docs):
         for rank, idx in enumerate(ranking):
             score[idx] += 1.0 / (RRF_K + rank + 1)
     return np.argsort(-score)
+
+
+def rerank(query, cand_idx, chunks, cross_encoder):
+    pairs = [(query, chunks[i]["embed_text"]) for i in cand_idx]
+    scores = np.asarray(cross_encoder.predict(pairs), dtype="float64")
+    order = np.argsort(-scores)
+    return [cand_idx[i] for i in order], scores[order]
+
+
+def apply_recency(cand_idx, scores, chunks):
+    """Break near-ties in favour of the most recent version."""
+    lo, hi = scores.min(), scores.max()
+    norm = (scores - lo) / (hi - lo) if hi > lo else np.zeros_like(scores)
+
+    years = np.array([chunks[i]["year"] for i in cand_idx], dtype="float64")
+    y_lo, y_hi = years.min(), years.max()
+    recency = (years - y_lo) / (y_hi - y_lo) if y_hi > y_lo else np.zeros_like(years)
+
+    final = norm + RECENCY_WEIGHT * recency
+    order = np.argsort(-final)
+    return [cand_idx[i] for i in order]
 
 
 # ----------------------------------------------------------------------
@@ -82,8 +105,10 @@ def main():
 
     print(f"loading {EMBED_MODEL} ...")
     embedder = SentenceTransformer(EMBED_MODEL)
+    print(f"loading {RERANK_MODEL} ...")
+    cross_encoder = CrossEncoder(RERANK_MODEL)
 
-    configs = ["A dense only", "B + BM25 hybrid"]
+    configs = ["A dense only", "B + BM25 hybrid", "C + reranker", "D + recency"]
     agg = {c: {"strict": 0, "lenient": 0, "mrr": 0.0} for c in configs}
     failures = []
 
@@ -101,7 +126,13 @@ def main():
         runs["A dense only"] = list(dense_rank[:K])
 
         fused = rrf_fuse([dense_rank[:CANDIDATES], bm25_rank[:CANDIDATES]], len(chunks))
-        runs["B + BM25 hybrid"] = list(fused[:K])
+        candidates = list(fused[:CANDIDATES])
+        runs["B + BM25 hybrid"] = candidates[:K]
+
+        reranked, rr_scores = rerank(query, candidates, chunks, cross_encoder)
+        runs["C + reranker"] = reranked[:K]
+
+        runs["D + recency"] = apply_recency(reranked, rr_scores, chunks)[:K]
 
         for name, idxs in runs.items():
             ids = [chunk_ids[i] for i in idxs]
@@ -111,13 +142,11 @@ def main():
             agg[name]["lenient"] += int(l)
             agg[name]["mrr"] += rr
 
-            if name == "B + BM25 hybrid" and not s:
+            if name == "D + recency" and not l:
                 failures.append({
                     "question": query,
-                    "gold_chunk_id": gold_id,
                     "gold_doc": item["gold_doc"],
                     "gold_section": item["gold_section"],
-                    "section_found": bool(l),
                     "retrieved": [
                         {"chunk_id": chunk_ids[i],
                          "year": chunks[i]["year"],
@@ -155,7 +184,7 @@ def main():
 
     RESULTS_FILE.write_text(json.dumps({"n": total, "k": K, "rows": rows}, indent=2), encoding="utf-8")
     FAILURES_FILE.write_text(json.dumps(failures, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"\nsaved {RESULTS_FILE} and {FAILURES_FILE} ({len(failures)} strict@5 misses for config B)")
+    print(f"\nsaved {RESULTS_FILE} and {FAILURES_FILE} ({len(failures)} failures to inspect)")
 
 
 if __name__ == "__main__":
