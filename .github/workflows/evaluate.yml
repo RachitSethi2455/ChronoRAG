@@ -43,9 +43,11 @@ jobs:
       - name: Retrieval demo (benchmark question 2)
         run: python demo_search.py --q 2
 
-      # Recall@5 and strict@5 must match exactly. MRR is reported but not compared:
-      # identical copies of a passage get exactly equal scores, and the order of
-      # exact ties (hence the gold passage's rank) can differ between machines.
+      # Identical copies of a passage get exactly equal scores, and the order of exact
+      # ties can differ between machines. Tested over 100 tie orders: Recall@5 is stable
+      # everywhere, strict@5 is stable for A, B and D, and MRR is stable only for D
+      # (the recency bonus breaks the ties). Stable metrics must match exactly; the
+      # tie-sensitive ones are reported, not compared.
       - name: Check metrics match the committed results
         run: |
           git show HEAD:results.json > committed_results.json
@@ -53,16 +55,21 @@ jobs:
           import json, sys
           new = {r["config"]: r for r in json.load(open("results.json"))["rows"]}
           old = {r["config"]: r for r in json.load(open("committed_results.json"))["rows"]}
+          stable = {"A": {"recall_at_5_lenient", "recall_at_5_strict"},
+                    "B": {"recall_at_5_lenient", "recall_at_5_strict"},
+                    "C": {"recall_at_5_lenient"},
+                    "D": {"recall_at_5_lenient", "recall_at_5_strict", "mrr"}}
           bad = []
           for cfg, row in old.items():
-              for m in ("recall_at_5_lenient", "recall_at_5_strict"):
-                  print(f"{cfg:<18} {m:<21} committed {row[m]:.3f}  reproduced {new[cfg][m]:.3f}")
-                  if new[cfg][m] != row[m]:
+              for m in ("recall_at_5_lenient", "recall_at_5_strict", "mrr"):
+                  checked = m in stable[cfg[0]]
+                  tag = "checked" if checked else "tie-sensitive, reported only"
+                  print(f"{cfg:<18} {m:<20} committed {row[m]:.3f}  reproduced {new[cfg][m]:.3f}  ({tag})")
+                  if checked and new[cfg][m] != row[m]:
                       bad.append((cfg, m))
-              print(f"{cfg:<18} {'mrr (tie-sensitive)':<21} committed {row['mrr']:.3f}  reproduced {new[cfg]['mrr']:.3f}")
           sys.exit(f"mismatch: {bad}" if bad else 0)
           EOF
-          echo "Recall@5 and strict@5 reproduced exactly"
+          echo "All tie-stable metrics reproduced exactly"
 
       - name: Write summary
         if: always()
@@ -75,7 +82,7 @@ jobs:
           print("|---|---|---|---|")
           for row in r["rows"]:
               print(f"| {row['config']} | {row['recall_at_5_lenient']:.3f} | {row['recall_at_5_strict']:.3f} | {row['mrr']:.3f} |")
-          print("\nMRR depends on how exact ties between identical copies are ordered, so it can differ between machines; Recall@5 and strict@5 do not.")
+          print("\nIdentical editions tie exactly, so MRR for A-C and strict@5 for C can differ between machines. Config D breaks the ties with its recency bonus, so all of its metrics are stable.")
           d = json.load(open("diagnostics/edition_similarity.json"))
           a = d["against"]["2024"]
           print(f"\n**Edition similarity vs 2024:** {a['identical']:.1%} of 2025 chunks identical, "

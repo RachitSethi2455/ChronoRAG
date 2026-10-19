@@ -1,5 +1,7 @@
 # RBI Circular Retrieval Benchmark
 
+[![Reproduce results](https://github.com/RachitSethi2455/ChronoRAG/actions/workflows/evaluate.yml/badge.svg)](https://github.com/RachitSethi2455/ChronoRAG/actions/workflows/evaluate.yml)
+
 A retrieval-augmented QA system over RBI Master Circulars, built around a
 measured retrieval benchmark rather than a demo chatbot.
 
@@ -132,6 +134,11 @@ hand-authoring produced the final set.
   orders of magnitude larger.
 - Answer generation is not part of the evaluated pipeline; only retrieval is
   measured.
+- **Tie sensitivity.** Identical copies of a passage receive exactly equal scores,
+  and the order of exact ties can differ between machines. Over 100 random tie
+  orders, Recall@5 never changed; strict@5 was stable for A, B and D but took
+  0.688 or 0.750 for C; MRR ranged 0.35-0.53 (A), 0.34-0.56 (B) and 0.36-0.49 (C).
+  Config D's metrics did not change at all: the recency bonus breaks the ties.
 
 ---
 
@@ -146,7 +153,17 @@ python 1_parse_chunk.py      # PDFs  -> chunks.json
 python 2_build_index.py      # chunks -> embeddings.npy
 python 3b_write_evalset.py   # author eval_set.json
 python 4_evaluate.py         # -> results.json, failures.json
+python 5_ask.py              # grounded answers with citations (needs GEMINI_API_KEY in .env)
+
+python diagnostics/edition_similarity.py   # edition-similarity diagnostic
+python demo_search.py "your question"      # live top-5 retrieval for Configs A-D
 ```
+
+`demo_search.py` shows the top 5 passages from each configuration with their
+edition year, section and page. `--q N` runs benchmark question N and marks its
+gold passage; `--list` lists all 16 questions; with no arguments it runs
+interactively. `pip install -r requirements.txt` installs the same packages as
+the line above, without Streamlit.
 
 Place source PDFs in `data/pdfs/` named `YYYY_topic_name.pdf`.
 
@@ -163,3 +180,21 @@ Place source PDFs in `data/pdfs/` named `YYYY_topic_name.pdf`.
 | `4_evaluate.py` | Four-configuration retrieval evaluation |
 | `results.json` | Metrics table |
 | `failures.json` | Missed queries, for error analysis |
+| `5_ask.py` | Retrieval (config D) + grounded, cited answer with Gemini |
+| `demo_search.py` | Live retrieval demo, top 5 for Configs A-D |
+| `diagnostics/edition_similarity.py` | How similar successive editions are; the 0.703 score tie |
+| `requirements.txt` | Python dependencies |
+| `docs/ChronoRAG_SRS.pdf` | Software Requirements Specification |
+
+---
+
+## Run it in the cloud
+
+- **GitHub Actions** (`.github/workflows/evaluate.yml`): on every push, rebuilds the
+  index, re-runs the evaluation, the diagnostic and the demo, and checks the
+  tie-stable metrics against the committed `results.json`. Results appear in the
+  run summary under the **Actions** tab; **Run workflow** starts it by hand.
+- **GitHub Codespaces** (`.devcontainer/`): **Code -> Codespaces -> Create codespace**
+  opens the repo in a browser with everything installed and the index built (the
+  first start takes a few minutes). Then run `python demo_search.py`. For
+  `5_ask.py`, add `GEMINI_API_KEY` as a Codespaces secret.
