@@ -210,6 +210,23 @@ latest-edition-only index does as well as D here because every benchmark questio
 asks about the current rule; questions about older or changed clauses are needed to
 tell the two apart.
 
+### Answer generation
+
+`python 5b_ask_groq.py --eval` answers all 16 questions from Config A and Config D
+passages with Groq (`openai/gpt-oss-120b`, set `GROQ_API_KEY` in `.env`) and grades
+each answer against the gold passage with the same model:
+
+| | Config A passages | Config D passages |
+|---|---|---|
+| Correct | 13 | 14 |
+| Incorrect | 0 | 0 |
+| Declined (not in passages) | 3 | 2 |
+
+No answer was wrong: when the passages lack the information the generator refuses.
+Config D retrieves the gold 2025 passage for 13 questions against 10 for Config A,
+but answers improve by only one question, because older editions often carry the
+same text. Results: `analysis/answers_groq.json`.
+
 ## Run it in the cloud
 
 - **GitHub Actions** (`.github/workflows/evaluate.yml`): on every push, rebuilds the

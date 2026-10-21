@@ -27,10 +27,11 @@ import requests
 ask = importlib.import_module("5_ask")          # retrieval + prompt exactly as in 5_ask.py
 
 GROQ_URL = "https://api.groq.com/openai/v1"
-DEFAULT_MODEL = "llama-3.3-70b-versatile"
+DEFAULT_MODEL = "openai/gpt-oss-120b"
 EVAL_FILE = Path("eval_set.json")
 OUT_FILE = Path("analysis/answers_groq.json")
 PAUSE_SECONDS = 2.5                             # stay under the free-tier request rate
+REFUSAL = "do not contain this information"      # 5_ask.py prompt: exact reply when the answer is missing
 
 JUDGE_PROMPT = """You are grading an answer about an RBI Master Circular.
 
@@ -97,9 +98,12 @@ def evaluate(retriever, model):
         for cfg, hits in (("A", dense_top(retriever, item["question"])), ("D", retriever.search(item["question"]))):
             text = answer(item["question"], hits, model)
             time.sleep(PAUSE_SECONDS)
-            verdict = chat(JUDGE_PROMPT.format(gold=item["gold_text"], question=item["question"], answer=text), model)
-            verdict = verdict.split()[0].strip(".,").upper() if verdict else "UNKNOWN"
-            time.sleep(PAUSE_SECONDS)
+            if REFUSAL in text:                       # the prompt's fixed "not in the passages" reply
+                verdict = "NO_ANSWER"
+            else:
+                verdict = chat(JUDGE_PROMPT.format(gold=item["gold_text"], question=item["question"], answer=text), model)
+                verdict = verdict.split()[0].strip(".,").upper() if verdict else "UNKNOWN"
+                time.sleep(PAUSE_SECONDS)
             row[cfg] = {"answer": text, "verdict": verdict,
                         "gold_retrieved": any(h["chunk_id"] == item["gold_chunk_id"] for h in hits),
                         "years": [h["year"] for h in hits]}

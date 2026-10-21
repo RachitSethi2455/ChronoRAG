@@ -1,0 +1,489 @@
+{
+ "model": "openai/gpt-oss-120b",
+ "judge": "openai/gpt-oss-120b",
+ "tally": {
+  "A": {
+   "CORRECT": 13,
+   "PARTIAL": 0,
+   "INCORRECT": 0,
+   "NO_ANSWER": 3
+  },
+  "D": {
+   "CORRECT": 14,
+   "PARTIAL": 0,
+   "INCORRECT": 0,
+   "NO_ANSWER": 2
+  }
+ },
+ "rows": [
+  {
+   "n": 1,
+   "question": "Under what condition must a bank refrain from demanding a certified copy of a court judgment to honour a bank guarantee invoked by a Government department?",
+   "gold": "2025_guarantees_0005",
+   "A": {
+    "answer": "When the bank itself is a party to the Government‑initiated proceeding for enforcement of the guarantee **and the court decides in favour of the Government**, the bank must not insist on a certified copy of the judgment. In that situation the judgment is pronounced in open court, is known to the bank and is available on the courts’ websites, so a certified copy is unnecessary【P1】.",
+    "verdict": "CORRECT",
+    "gold_retrieved": true,
+    "years": [
+     2025,
+     2024,
+     2023,
+     2025,
+     2024
+    ]
+   },
+   "D": {
+    "answer": "A bank must refrain from demanding a certified copy of the court judgment when **the bank itself is a party to the Government‑initiated proceeding for enforcement of the guarantee and the court decides in favour of the Government**. In that situation the judgment is pronounced in open court, is already known to the bank and is available on the courts’ websites, so the bank should not insist on a certified copy. [P1]",
+    "verdict": "CORRECT",
+    "gold_retrieved": true,
+    "years": [
+     2025,
+     2025,
+     2024,
+     2024,
+     2023
+    ]
+   }
+  },
+  {
+   "n": 2,
+   "question": "Under RBI prudential guidelines on restructuring of advances, on what basis must banks recognize interest income on additional finance when the pre-restructuring facilities were classified as sub-standard and doubtful?",
+   "gold": "2025_income_recognition_0017",
+   "A": {
+    "answer": "Banks must recognise the interest income on the additional finance on a **cash basis** when the pre‑restructuring facilities were classified as sub‑standard or doubtful (i.e., as non‑performing assets) 【P4】.",
+    "verdict": "CORRECT",
+    "gold_retrieved": false,
+    "years": [
+     2024,
+     2023,
+     2025,
+     2025,
+     2024
+    ]
+   },
+   "D": {
+    "answer": "Under the RBI prudential guidelines, when the pre‑restructuring facilities were already classified as **‘sub‑standard’ or ‘doubtful’**, any interest income on the additional finance granted in the restructuring must be **recognised only on a cash‑basis**【P1】. This reflects the most recent (2025) wording, which supersedes earlier versions.",
+    "verdict": "CORRECT",
+    "gold_retrieved": true,
+    "years": [
+     2025,
+     2024,
+     2023,
+     2025,
+     2024
+    ]
+   }
+  },
+  {
+   "n": 3,
+   "question": "Under RBI guidelines, how does the inclusion of a walkaway clause affect a contract's eligibility for bilateral netting when Urban Co-operative Banks calculate their capital requirements?",
+   "gold": "2025_prudential_norms_0028",
+   "A": {
+    "answer": "The retrieved passages do not contain this information.",
+    "verdict": "NO_ANSWER",
+    "gold_retrieved": false,
+    "years": [
+     2023,
+     2024,
+     2023,
+     2023,
+     2024
+    ]
+   },
+   "D": {
+    "answer": "Under the RBI’s Prudential Norms, any contract that contains a walk‑away clause is excluded from bilateral netting for the purpose of calculating a UCB’s capital requirements. Thus, if a netting agreement between an Urban Co‑operative Bank and a counter‑party includes such a clause, the bank cannot treat the contract as a netting arrangement when determining its capital charge. The 2025 guidance explicitly states this in clause (d): “Contracts containing walkaway clauses will not be eligible for netting for the purpose of calculating capital requirements under these guidelines.” [​P1] (The same rule appears in the 2024 and 2023 texts, but the 2025 passage is the most recent.)",
+    "verdict": "CORRECT",
+    "gold_retrieved": true,
+    "years": [
+     2025,
+     2024,
+     2025,
+     2023,
+     2024
+    ]
+   }
+  },
+  {
+   "n": 4,
+   "question": "Under RBI regulations concerning housing loans for construction on an applicant's own land, what is the maximum time limit allowed for the borrower to secure a completion certificate before the bank gains the authority to recall the loan?",
+   "gold": "2025_housing_finance_0005",
+   "A": {
+    "answer": "The regulations require the borrower to obtain the completion certificate **within 3 months of completing construction**; if this is not done, the bank may recall the entire loan with interest and charges【P1】. The same 3‑month limit is reiterated in the 2024 circular【P2】.",
+    "verdict": "CORRECT",
+    "gold_retrieved": false,
+    "years": [
+     2025,
+     2024,
+     2023,
+     2024,
+     2023
+    ]
+   },
+   "D": {
+    "answer": "The regulations require the borrower to obtain the completion certificate **within 3 months of the completion of construction**; if this is not done, the bank may recall the entire loan with interest and charges【P1】.",
+    "verdict": "CORRECT",
+    "gold_retrieved": false,
+    "years": [
+     2025,
+     2024,
+     2023,
+     2023,
+     2024
+    ]
+   }
+  },
+  {
+   "n": 5,
+   "question": "If a bank is not a party to a court proceeding decided in favor of the Government, what specific certified document is sufficient for the guarantor bank to honour its obligation under a bank guarantee?",
+   "gold": "2025_guarantees_0006",
+   "A": {
+    "answer": "When the bank is **not a party** to the court proceeding that is decided in favour of the Government, the guarantor bank may honour the guarantee on the basis of **a signed copy of the minutes of the order, certified by the Registrar/Deputy or Assistant Registrar of the High Court and duly attested as a true copy by the Government Counsel**【P1】. This document is sufficient unless the guarantor bank chooses to file an appeal against the High Court order.",
+    "verdict": "CORRECT",
+    "gold_retrieved": true,
+    "years": [
+     2025,
+     2024,
+     2023,
+     2025,
+     2024
+    ]
+   },
+   "D": {
+    "answer": "When the bank is **not a party** to the court proceeding that is decided in favour of the Government, the guarantor bank may honour the guarantee on the basis of **a signed copy of the minutes of the order, certified by the Registrar/Deputy or Assistant Registrar of the High Court and duly attested as a true copy by the Government Counsel**【P1】. This document is sufficient unless the guarantor bank chooses to file an appeal against the High Court order.",
+    "verdict": "CORRECT",
+    "gold_retrieved": true,
+    "years": [
+     2025,
+     2024,
+     2023,
+     2025,
+     2024
+    ]
+   }
+  },
+  {
+   "n": 6,
+   "question": "To which specific department of the Reserve Bank of India must Urban Co-operative Banks report any conflict in the terms of PNCPS issuance stipulated by different regulatory authorities to confirm their eligibility for Tier I capital?",
+   "gold": "2025_prudential_norms_0035",
+   "A": {
+    "answer": "Urban Co‑operative Banks must bring any conflict to the notice of the **DoR of RBI** (Department of Regulation of the Reserve Bank of India) to obtain confirmation of the instrument’s eligibility for inclusion in Tier I capital【P1】.",
+    "verdict": "CORRECT",
+    "gold_retrieved": true,
+    "years": [
+     2025,
+     2024,
+     2023,
+     2025,
+     2024
+    ]
+   },
+   "D": {
+    "answer": "Urban Co‑operative Banks must bring any conflict to the notice of the **DoR (Department of Regulation) of the RBI** for confirmation of the instrument’s eligibility for Tier I capital【P2】.",
+    "verdict": "CORRECT",
+    "gold_retrieved": true,
+    "years": [
+     2025,
+     2025,
+     2024,
+     2025,
+     2024
+    ]
+   }
+  },
+  {
+   "n": 7,
+   "question": "Under RBI guidelines, into which regulatory capital category are Perpetual Non-Cumulative Preference Shares (PNCPS) eligible to be included if they are issued in excess of the thirty-five percent Tier I capital limit?",
+   "gold": "2025_prudential_norms_0030",
+   "A": {
+    "answer": "The retrieved passages do not contain this information.",
+    "verdict": "NO_ANSWER",
+    "gold_retrieved": false,
+    "years": [
+     2025,
+     2024,
+     2023,
+     2024,
+     2023
+    ]
+   },
+   "D": {
+    "answer": "The retrieved passages do not contain this information.",
+    "verdict": "NO_ANSWER",
+    "gold_retrieved": false,
+    "years": [
+     2025,
+     2024,
+     2023,
+     2025,
+     2024
+    ]
+   }
+  },
+  {
+   "n": 8,
+   "question": "For borrowers availing credit facilities from multiple banks, what is the minimum sanctioned limit at which banks must seek a declaration from their existing borrowers about facilities enjoyed from other banks?",
+   "gold": "2025_guarantees_0013",
+   "A": {
+    "answer": "Banks must obtain a declaration from existing borrowers when the sanctioned limit of the credit facility is **Rs 5.00 crore or more** (or whenever the bank knows the borrower has other bank facilities). [​P2]",
+    "verdict": "CORRECT",
+    "gold_retrieved": true,
+    "years": [
+     2024,
+     2025,
+     2023,
+     2023,
+     2025
+    ]
+   },
+   "D": {
+    "answer": "Banks must obtain a declaration from existing borrowers when the sanctioned limit of the credit facility is **Rs 5.00 crore or more** (or whenever the bank knows the borrower has other bank facilities). This requirement is stated in the 2025 circulars [P1] and [P4].",
+    "verdict": "CORRECT",
+    "gold_retrieved": true,
+    "years": [
+     2025,
+     2024,
+     2023,
+     2025,
+     2024
+    ]
+   }
+  },
+  {
+   "n": 9,
+   "question": "What is the maximum total extension period allowed for the Date of Commencement of Commercial Operations of an infrastructure project loan delayed due to arbitration or court cases to retain its standard asset status?",
+   "gold": "2025_income_recognition_0068",
+   "A": {
+    "answer": "The RBI Master Circular allows an infrastructure‑project loan that is delayed because of arbitration proceedings or a court case to have its fresh Date of Commencement of Commercial Operations (DCCO) extended by **up to another 2 years**, which is **beyond the existing 2‑year extension** and therefore results in a **total possible extension of 4 years** from the original DCCO, provided the loan is restructured and remains a standard asset【P1】.",
+    "verdict": "CORRECT",
+    "gold_retrieved": true,
+    "years": [
+     2025,
+     2023,
+     2024,
+     2023,
+     2025
+    ]
+   },
+   "D": {
+    "answer": "The RBI Master Circular allows an infrastructure project loan that is delayed because of arbitration or a court case to have its fresh Date of Commencement of Commercial Operations (DCCO) extended by **up to an additional 2 years beyond the original 2‑year extension**, giving a **total possible extension of 4 years** while the loan can still be retained as a standard asset【P1】.",
+    "verdict": "CORRECT",
+    "gold_retrieved": true,
+    "years": [
+     2025,
+     2024,
+     2023,
+     2025,
+     2025
+    ]
+   }
+  },
+  {
+   "n": 10,
+   "question": "Under what condition can a co-operative bank recognize interest realized on a non-performing asset as income?",
+   "gold": "2025_income_recognition_0040",
+   "A": {
+    "answer": "A co‑operative bank may book interest that is actually realised on a non‑performing asset (NPA) to its income account **only if the interest credit does not arise from any fresh or additional credit facilities that have been sanctioned to that borrower**【P3】. In that case the realised interest can be recognised as income; otherwise it must be shown separately and not taken to the income account.",
+    "verdict": "CORRECT",
+    "gold_retrieved": true,
+    "years": [
+     2023,
+     2023,
+     2025,
+     2024,
+     2024
+    ]
+   },
+   "D": {
+    "answer": "A co‑operative bank may credit interest on a non‑performing asset to its income account **only when that interest has actually been realised (i.e., received) and the credit is not created out of any fresh or additional loan facilities granted to the borrower**【P3】. This aligns with the policy that income from NPAs is recognised only on receipt, not on an accrual basis【P2】.",
+    "verdict": "CORRECT",
+    "gold_retrieved": true,
+    "years": [
+     2025,
+     2025,
+     2025,
+     2024,
+     2024
+    ]
+   }
+  },
+  {
+   "n": 11,
+   "question": "What is the minimum sanctioned credit limit at or above which banks must obtain a declaration from existing borrowers regarding credit facilities they enjoy from other banks?",
+   "gold": "2025_guarantees_0012",
+   "A": {
+    "answer": "Banks must obtain a declaration from existing borrowers who have sanctioned credit limits of **Rs 5.00 crore or above** (or whenever the bank knows the borrower is using credit facilities from other banks) 【P5】. (The 2025 passage is the most recent, and it repeats the same requirement as the 2023 circular.)",
+    "verdict": "CORRECT",
+    "gold_retrieved": false,
+    "years": [
+     2023,
+     2025,
+     2024,
+     2023,
+     2025
+    ]
+   },
+   "D": {
+    "answer": "Banks must obtain a declaration from existing borrowers when the borrowers’ sanctioned credit limits are **Rs 5.00 crore or above** (or whenever the bank knows the borrower has credit facilities with other banks)【P1】.",
+    "verdict": "CORRECT",
+    "gold_retrieved": true,
+    "years": [
+     2025,
+     2024,
+     2023,
+     2025,
+     2025
+    ]
+   }
+  },
+  {
+   "n": 12,
+   "question": "What is the maximum permissible timeline within which a land acquisition and development project financed by banks for public agencies must be completed?",
+   "gold": "2025_housing_finance_0009",
+   "A": {
+    "answer": "The project must be completed “as early as possible and, in any case, within three years” from the date of financing — the maximum permissible timeline for land‑acquisition and development projects financed by banks for public agencies is three years. [P1]",
+    "verdict": "CORRECT",
+    "gold_retrieved": true,
+    "years": [
+     2025,
+     2023,
+     2025,
+     2024,
+     2023
+    ]
+   },
+   "D": {
+    "answer": "The Master Circular states that when banks finance land‑acquisition and development projects for public agencies, the project must be completed “as early as possible and, in any case, within three years” [P1].",
+    "verdict": "CORRECT",
+    "gold_retrieved": true,
+    "years": [
+     2025,
+     2024,
+     2025,
+     2025,
+     2024
+    ]
+   }
+  },
+  {
+   "n": 13,
+   "question": "What is the maximum cost threshold of a dwelling unit below which banks are permitted to include stamp duty, registration, and other documentation charges in the cost of the property for the purpose of calculating the Loan-to-Value (LTV) ratio?",
+   "gold": "2025_housing_finance_0013",
+   "A": {
+    "answer": "Banks may add stamp duty, registration and other documentation charges to the cost of a house or dwelling unit for LTV‑ratio calculations only when the unit’s cost does not exceed **Rs 10 lakh**【P1】.",
+    "verdict": "CORRECT",
+    "gold_retrieved": true,
+    "years": [
+     2025,
+     2025,
+     2023,
+     2024,
+     2025
+    ]
+   },
+   "D": {
+    "answer": "Banks may add stamp duty, registration and other documentation charges to the cost of a dwelling unit for LTV‑ratio calculations only when the cost of the house/dwelling unit does not exceed **Rs 10 lakh**【P1】.",
+    "verdict": "CORRECT",
+    "gold_retrieved": true,
+    "years": [
+     2025,
+     2023,
+     2025,
+     2024,
+     2024
+    ]
+   }
+  },
+  {
+   "n": 14,
+   "question": "According to Reserve Bank of India guidelines, what signing authority requirement must Urban Co-operative Banks fulfill when issuing large Letters of Credit?",
+   "gold": "2025_guarantees_0008",
+   "A": {
+    "answer": "The retrieved passages do not contain this information.",
+    "verdict": "NO_ANSWER",
+    "gold_retrieved": false,
+    "years": [
+     2024,
+     2025,
+     2023,
+     2023,
+     2025
+    ]
+   },
+   "D": {
+    "answer": "The retrieved passages do not contain this information.",
+    "verdict": "NO_ANSWER",
+    "gold_retrieved": false,
+    "years": [
+     2025,
+     2024,
+     2023,
+     2025,
+     2024
+    ]
+   }
+  },
+  {
+   "n": 15,
+   "question": "At what stage must banks fix the Date of Commencement of Commercial Operations for project loans under multiple banking or consortium arrangements?",
+   "gold": "2025_income_recognition_0016",
+   "A": {
+    "answer": "Banks must fix the Date of Commencement of Commercial Operations (DCCO) for project loans **at the time of sanction of the loan or financial closure** when the loan is part of a multiple‑banking or consortium arrangement【P2】.",
+    "verdict": "CORRECT",
+    "gold_retrieved": true,
+    "years": [
+     2024,
+     2025,
+     2023,
+     2023,
+     2024
+    ]
+   },
+   "D": {
+    "answer": "Banks must fix the Date of Commencement of Commercial Operations (DCCO) for project loans **at the time of sanction of the loan or financial closure** when the loan is part of a multiple‑banking or consortium arrangement【P1】.",
+    "verdict": "CORRECT",
+    "gold_retrieved": true,
+    "years": [
+     2025,
+     2024,
+     2025,
+     2023,
+     2023
+    ]
+   }
+  },
+  {
+   "n": 16,
+   "question": "What progressive discount rate is applied to redeemable preference shares for capital adequacy purposes when the remaining maturity of the instrument is three years and more but less than four years?",
+   "gold": "2025_prudential_norms_0045",
+   "A": {
+    "answer": "The progressive discount rate applied to redeemable preference shares when the remaining maturity is **three years and more but less than four years** is **40 %**【P1】.",
+    "verdict": "CORRECT",
+    "gold_retrieved": true,
+    "years": [
+     2025,
+     2024,
+     2023,
+     2024,
+     2023
+    ]
+   },
+   "D": {
+    "answer": "The progressive discount rate applied to redeemable preference shares when the remaining maturity is **three years and more but less than four years** is **40 %**【P1】.",
+    "verdict": "CORRECT",
+    "gold_retrieved": true,
+    "years": [
+     2025,
+     2024,
+     2025,
+     2023,
+     2024
+    ]
+   }
+  }
+ ],
+ "gold_retrieved": {
+  "A": 10,
+  "D": 13
+ },
+ "note": "Refusals (\"The retrieved passages do not contain this information.\") are classified as NO_ANSWER without calling the judge."
+}
