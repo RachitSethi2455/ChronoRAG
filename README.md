@@ -183,10 +183,32 @@ Place source PDFs in `data/pdfs/` named `YYYY_topic_name.pdf`.
 | `5_ask.py` | Retrieval (config D) + grounded, cited answer with Gemini |
 | `demo_search.py` | Live retrieval demo, top 5 for Configs A-D |
 | `diagnostics/edition_similarity.py` | How similar successive editions are; the 0.703 score tie |
+| `5b_ask_groq.py` | Same as 5_ask.py but answers with Groq; `--eval` answers and grades all 16 questions |
+| `analysis/run_analysis.py` | Tie robustness, recency-weight sweep, baselines, per-question errors |
+| `analysis/make_charts.py` | Charts for the report and slides (`analysis/charts/`) |
 | `requirements.txt` | Python dependencies |
 | `docs/ChronoRAG_SRS.pdf` | Software Requirements Specification |
 
 ---
+
+## End-term analysis
+
+`python analysis/run_analysis.py 30` re-runs every configuration under 30 random
+orders of exactly tied scores and adds simple baselines. Mean strict@5 (min-max):
+
+| Method | strict@5 | MRR |
+|---|---|---|
+| A dense | 0.625 | 0.444 (0.361-0.502) |
+| B + BM25 | 0.688 | 0.466 (0.369-0.552) |
+| C + re-ranker | 0.713 (0.688-0.750) | 0.435 (0.370-0.495) |
+| **D + recency (0.15)** | **0.812** | **0.661** |
+| Year only breaks exact ties | 0.750 | 0.507 |
+| Latest edition only (re-ranker) | 0.875 | 0.708 |
+
+Recency weights 0.025-0.15 give 0.812 and weights >= 0.2 give 0.875. A
+latest-edition-only index does as well as D here because every benchmark question
+asks about the current rule; questions about older or changed clauses are needed to
+tell the two apart.
 
 ## Run it in the cloud
 
