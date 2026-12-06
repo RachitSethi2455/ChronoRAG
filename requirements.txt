@@ -6,3 +6,5 @@ pandas
 tqdm
 google-genai
 python-dotenv
+requests
+streamlit>=1.55

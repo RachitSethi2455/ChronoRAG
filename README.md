@@ -13,7 +13,7 @@ cannot tell which one is currently in force.
 
 ## Results
 
-Evaluated on 16 hand-authored question–passage pairs, k = 5.
+Evaluated on 16 question–passage pairs (LLM-drafted, reviewed by hand), k = 5.
 
 | Configuration | Recall@5 | strict@5 | MRR |
 |---|---|---|---|
@@ -70,6 +70,10 @@ regulatory retrieval.
 
 ## Pipeline
 
+How every step works, with its formulas and one benchmark question traced through all
+of them: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (also as a
+[PDF](docs/ARCHITECTURE.pdf)).
+
 ### 1. Parsing and chunking (`1_parse_chunk.py`)
 
 PyMuPDF extraction, split on numbered section headings, ~350-word chunks with
@@ -96,17 +100,19 @@ dot product.
 sub-millisecond and an ANN index would add operational complexity for no
 measurable gain.
 
-### 3. Evaluation set (`3b_write_evalset.py`)
+### 3. Evaluation set (`3_make_evalset.py`)
 
-16 hand-authored question–passage pairs, stratified across all four documents.
+16 question–passage pairs, stratified across all four documents.
 
 Questions are written **only against 2025 chunks**. Because the 2023 and 2024
 documents contain near-identical text, a question drawn from an older chunk
 would have a genuinely ambiguous gold answer. Anchoring on the current version
 turns the older copies into hard distractors and makes strict@5 meaningful.
 
-An LLM-assisted generator (`3_make_evalset.py`) is included and works, but
-hand-authoring produced the final set.
+The questions were drafted from 2025 passages by the LLM-assisted generator
+(`3_make_evalset.py`, Gemini) and every draft was reviewed by hand
+(`3_make_evalset.py --review`): 16 of 20 drafts were kept, 4 rejected.
+`3b_write_evalset.py` is an alternative tool for writing questions by hand.
 
 ### 4. Retrieval evaluation (`4_evaluate.py`)
 
@@ -147,23 +153,35 @@ hand-authoring produced the final set.
 ```bash
 python -m venv venv && venv\Scripts\activate
 pip install torch --index-url https://download.pytorch.org/whl/cpu
-pip install pymupdf sentence-transformers rank-bm25 numpy pandas tqdm google-genai python-dotenv streamlit
+pip install -r requirements.txt
 
 python 1_parse_chunk.py      # PDFs  -> chunks.json
 python 2_build_index.py      # chunks -> embeddings.npy
-python 3b_write_evalset.py   # author eval_set.json
+python 3_make_evalset.py     # draft questions (Gemini); --review to keep/reject -> eval_set.json
 python 4_evaluate.py         # -> results.json, failures.json
 python 5_ask.py              # grounded answers with citations (needs GEMINI_API_KEY in .env)
 
 python diagnostics/edition_similarity.py   # edition-similarity diagnostic
 python demo_search.py "your question"      # live top-5 retrieval for Configs A-D
+streamlit run app.py                       # web demo: cited answer first, then Configs A-D side by side
 ```
+
+`app.py` opens in the browser. Type a question (or click an example), or pick one of the
+16 benchmark questions. The answer comes first: a cited answer from Config D's top 5
+(or A, B or C, or two configurations side by side), with every citation tagged with its
+passage's edition year (needs `GROQ_API_KEY` in `.env`). Below it the page shows how the
+passages were chosen: the top 5 of Configs A-D side by side with year, section, page and
+score, question words highlighted in the passage text, every score Config D used for its
+25 candidates and, for a benchmark question, the gold passage's rank at each stage. A
+slider in the sidebar changes Config D's recency weight live. Retrieval follows
+`demo_search.py` step for step (same top 5 for every benchmark question); the answer uses
+`5b_ask_groq.py`'s call unchanged. Run it from this folder so `.streamlit/config.toml` is
+picked up.
 
 `demo_search.py` shows the top 5 passages from each configuration with their
 edition year, section and page. `--q N` runs benchmark question N and marks its
 gold passage; `--list` lists all 16 questions; with no arguments it runs
-interactively. `pip install -r requirements.txt` installs the same packages as
-the line above, without Streamlit.
+interactively.
 
 Place source PDFs in `data/pdfs/` named `YYYY_topic_name.pdf`.
 
@@ -182,12 +200,15 @@ Place source PDFs in `data/pdfs/` named `YYYY_topic_name.pdf`.
 | `failures.json` | Missed queries, for error analysis |
 | `5_ask.py` | Retrieval (config D) + grounded, cited answer with Gemini |
 | `demo_search.py` | Live retrieval demo, top 5 for Configs A-D |
+| `app.py` | Streamlit web demo: cited Groq answer first, then Configs A-D side by side with scores and a recency-weight slider |
 | `diagnostics/edition_similarity.py` | How similar successive editions are; the 0.703 score tie |
 | `5b_ask_groq.py` | Same as 5_ask.py but answers with Groq; `--eval` answers and grades all 16 questions |
 | `analysis/run_analysis.py` | Tie robustness, recency-weight sweep, baselines, per-question errors |
 | `analysis/make_charts.py` | Charts for the report and slides (`analysis/charts/`) |
 | `requirements.txt` | Python dependencies |
 | `docs/ChronoRAG_SRS.pdf` | Software Requirements Specification |
+| `docs/ARCHITECTURE.md` | Architecture, working and maths of every file, with a worked example |
+| `docs/ARCHITECTURE.pdf` | The same document as a PDF |
 
 ---
 

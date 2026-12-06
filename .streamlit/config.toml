@@ -1,0 +1,11 @@
+# Settings for `streamlit run app.py` (read from the folder the command is run in).
+
+[server]
+# Listen on this machine only, so the demo is not reachable from the network (SRS SEC-5).
+address = "localhost"
+# Streamlit's file watcher walks every imported module and trips over torch's
+# lazy-loaded submodules, filling the terminal with errors. Not needed for a demo.
+fileWatcherType = "none"
+
+[browser]
+gatherUsageStats = false
